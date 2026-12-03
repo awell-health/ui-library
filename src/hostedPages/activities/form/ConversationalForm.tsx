@@ -20,6 +20,7 @@ export const ConversationalForm = ({
   questionLabels,
   storedAnswers,
   onAnswersChange,
+  onValidationError,
   autoProgress = false,
   autosaveAnswers = true,
   showProgressBar = true,
@@ -46,6 +47,7 @@ export const ConversationalForm = ({
     storedAnswers,
     autosaveAnswers,
     onAnswersChange,
+    onValidationError,
   })
 
   /**

@@ -29,6 +29,7 @@ const useTraditionalForm = ({
   storedAnswers,
   autosaveAnswers = true,
   onAnswersChange,
+  onValidationError,
 }: FormSettingsContextProps): TraditionalFormContext => {
   const initialValues = convertToFormFormat(storedAnswers, questions)
 
@@ -147,6 +148,9 @@ const useTraditionalForm = ({
       )
     )
     setErrors(formErrors)
+    if (formErrors.length > 0) {
+      onValidationError?.(formErrors)
+    }
     if (formErrors.length === 0) {
       setFormHasErrors(false)
       formMethods.handleSubmit(handleConvertAndSubmitForm, (rhfErrors) => {
