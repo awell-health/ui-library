@@ -385,7 +385,13 @@ export const getErrorsForQuestion = (
 
   // For all question types, validate mandatory answers
   if (isQuestionMandatory && isEmpty(valueOfCurrentQuestion)) {
-    return [{ id: currentQuestion.id, error: errorLabels.required }]
+    return [
+      {
+        id: currentQuestion.id,
+        type: 'REQUIRED',
+        error: errorLabels.required,
+      },
+    ]
   }
 
   // For telephone question types, validate phone number
@@ -395,10 +401,22 @@ export const getErrorsForQuestion = (
       try {
         const isValid = isValidE164Number(valueOfCurrentQuestion as string)
         if (!isValid) {
-          return [{ id: currentQuestion.id, error: errorLabel }]
+          return [
+            {
+              id: currentQuestion.id,
+              type: 'INVALID_PHONE_NUMBER',
+              error: errorLabel,
+            },
+          ]
         }
       } catch (error) {
-        return [{ id: currentQuestion.id, error: errorLabel }]
+        return [
+          {
+            id: currentQuestion.id,
+            type: 'INVALID_PHONE_NUMBER',
+            error: errorLabel,
+          },
+        ]
       }
     }
   }
@@ -414,6 +432,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'DATE_CANNOT_BE_IN_THE_FUTURE',
               error:
                 errorLabels.dateCannotBeInTheFuture ||
                 'Date cannot be in the future',
@@ -423,6 +442,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'DATE_CANNOT_BE_IN_THE_PAST',
               error:
                 errorLabels.dateCannotBeInThePast ||
                 'Date cannot be in the past',
@@ -432,6 +452,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'DATE_CANNOT_BE_TODAY',
               error: errorLabels.dateCannotBeToday || 'Date cannot be today',
             },
           ]
@@ -450,6 +471,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'NOT_A_NUMBER',
               error: errorLabels.notANumber || 'Value must be a valid number',
             },
           ]
@@ -457,6 +479,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'OUT_OF_RANGE',
               error:
                 errorLabels.numberOutOfRange ||
                 'The number cannot be out of range',
@@ -477,6 +500,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'INVALID_EMAIL',
               error:
                 errorLabels.emailInvalidFormat ||
                 'Value must be a valid email address',
@@ -500,6 +524,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'REQUIRED',
               error: errorLabels.required || 'Please upload a file',
             },
           ]
@@ -518,6 +543,7 @@ export const getErrorsForQuestion = (
           return [
             {
               id: currentQuestion.id,
+              type: 'INVALID_FORMAT',
               error: '',
             },
           ]

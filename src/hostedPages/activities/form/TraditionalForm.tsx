@@ -19,6 +19,7 @@ export const TraditionalForm = ({
   errorLabels,
   storedAnswers,
   onAnswersChange,
+  onValidationError,
   autosaveAnswers = true,
   questionLabels,
   onFileUpload,
@@ -40,6 +41,7 @@ export const TraditionalForm = ({
     storedAnswers,
     autosaveAnswers,
     onAnswersChange,
+    onValidationError,
   })
 
   return (

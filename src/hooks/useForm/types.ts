@@ -57,6 +57,7 @@ export interface FormSettingsContextProps {
   storedAnswers?: string
   autosaveAnswers?: boolean
   onAnswersChange?: (answers: string) => void
+  onValidationError?: (errors: Array<FormError>) => void
 }
 export interface ConversationalFormContext {
   updateQuestionVisibility: (change?: AnswerChange) => void

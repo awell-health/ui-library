@@ -29,6 +29,7 @@ const useConversationalForm = ({
   storedAnswers,
   autosaveAnswers = true,
   onAnswersChange,
+  onValidationError,
 }: FormSettingsContextProps): ConversationalFormContext => {
   const initialValues = convertToFormFormat(storedAnswers, questions)
   const {
@@ -140,6 +141,9 @@ const useConversationalForm = ({
       validateInputValidationResponse
     )
     setErrors([...errorsWithoutCurrent, ...existingErrors])
+    if (existingErrors.length > 0) {
+      onValidationError?.(existingErrors)
+    }
     return existingErrors.length > 0
   }
 
