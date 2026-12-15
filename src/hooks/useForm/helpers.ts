@@ -195,7 +195,15 @@ const getValue = (answer: Array<Option> | string | number | Option) => {
   }
 
   if (Array.isArray(answer)) {
-    return JSON.stringify(answer.map(({ value }) => value))
+    // `value_string` is the option's real, stable code; `value` is a
+    // deprecated numeric field that defaults to -1 for any non-numerically
+    // coded option, so options sharing that default would be indistinguishable
+    // in the submitted answer. Fall back to `value` if a consumer's own
+    // GraphQL selection doesn't request `value_string` -- better to behave
+    // like before this fix than to silently submit `null` for every option.
+    return JSON.stringify(
+      answer.map(({ value_string, value }) => value_string ?? value)
+    )
   }
 
   if (typeof answer.value === 'boolean') {
@@ -206,7 +214,7 @@ const getValue = (answer: Array<Option> | string | number | Option) => {
     return `${answer.value}`
   }
 
-  return JSON.stringify(answer?.value)
+  return answer?.value_string ?? JSON.stringify(answer?.value)
 }
 export const convertToAwellInput = (formResponse: any) => {
   return Object.keys(formResponse).map((question_id) => ({

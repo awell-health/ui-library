@@ -25,6 +25,25 @@ const duplicateValueOptions: Option[] = [
   makeOption({ id: 'id-2', label: 'Label 2', value: 'x' as unknown as number }),
 ]
 
+// Two options sharing the deprecated numeric `value` default (-1, as for any
+// option without a real numeric code) but with distinct `value_string` --
+// their real, stable codes. This is AWL-6843: resolving/submitting a
+// dropdown answer by `value` alone cannot tell these two apart.
+const collidingValueOptions: Option[] = [
+  makeOption({
+    id: 'opt-a',
+    label: 'Option A',
+    value: -1,
+    value_string: 'OPTION_A',
+  }),
+  makeOption({
+    id: 'opt-b',
+    label: 'Option B',
+    value: -1,
+    value_string: 'OPTION_B',
+  }),
+]
+
 describe('selectAdapters', () => {
   describe('optionsToSelectItems', () => {
     it('keys each SelectItem by the unique option id, not its value', () => {
@@ -56,35 +75,84 @@ describe('selectAdapters', () => {
   })
 
   describe('singleValueToSelectItem', () => {
-    it('keys the reconstructed SelectItem by option id', () => {
-      const item = singleValueToSelectItem('x' as unknown as number, duplicateValueOptions)
-      expect(item?.value).toBe('id-1')
-      expect(item?.label).toBe('Label 1')
+    it('resolves the correct option by its stable value_string, even when options share the deprecated numeric value', () => {
+      const item = singleValueToSelectItem('OPTION_B', collidingValueOptions)
+      expect(item?.value).toBe('opt-b')
+      expect(item?.label).toBe('Option B')
+    })
+
+    it('still resolves a resumed answer stored as the legacy numeric value, for a properly-coded option', () => {
+      const numericallyCodedOptions: Option[] = [
+        makeOption({
+          id: 'opt-266',
+          label: 'Addiction Medicine',
+          value: 266,
+          value_string: '266',
+        }),
+        makeOption({
+          id: 'opt-269',
+          label: 'Allergy and Immunology',
+          value: 269,
+          value_string: '269',
+        }),
+      ]
+      const item = singleValueToSelectItem(269, numericallyCodedOptions)
+      expect(item?.value).toBe('opt-269')
+      expect(item?.label).toBe('Allergy and Immunology')
     })
 
     it('returns undefined for empty / missing values', () => {
-      expect(singleValueToSelectItem(undefined, duplicateValueOptions)).toBeUndefined()
-      expect(singleValueToSelectItem('', duplicateValueOptions)).toBeUndefined()
       expect(
-        singleValueToSelectItem('missing' as unknown as number, duplicateValueOptions)
+        singleValueToSelectItem(undefined, collidingValueOptions)
       ).toBeUndefined()
+      expect(singleValueToSelectItem('', collidingValueOptions)).toBeUndefined()
+      expect(
+        singleValueToSelectItem(
+          'missing' as unknown as number,
+          collidingValueOptions
+        )
+      ).toBeUndefined()
+    })
+
+    it('falls back to matching by value when an option has no value_string at all', () => {
+      const optionsMissingValueString: Option[] = [
+        {
+          ...makeOption({ id: 'opt-x', label: 'Option X', value: 42 }),
+          value_string: undefined as unknown as string,
+        },
+      ]
+      const item = singleValueToSelectItem(42, optionsMissingValueString)
+      expect(item?.value).toBe('opt-x')
+      expect(item?.label).toBe('Option X')
     })
   })
 
   describe('selectValueToSingleValue', () => {
-    it('returns the option value from metadata regardless of id-keying', () => {
+    it('returns the option value_string from metadata, not the deprecated numeric value', () => {
       const item: SelectItem<Option> = {
-        value: 'id-2',
-        label: 'Label 2',
-        metadata: duplicateValueOptions[1],
+        value: 'opt-b',
+        label: 'Option B',
+        metadata: collidingValueOptions[1],
       }
-      // Even though the SelectItem is keyed by id, the persisted answer is the option value.
-      expect(selectValueToSingleValue(item)).toBe('x')
+      expect(selectValueToSingleValue(item)).toBe('OPTION_B')
     })
 
     it('returns an empty string for arrays / nullish input', () => {
       expect(selectValueToSingleValue(null)).toBe('')
       expect(selectValueToSingleValue([])).toBe('')
+    })
+
+    it('falls back to the value when the metadata option has no value_string at all', () => {
+      const optionMissingValueString = {
+        ...makeOption({ id: 'opt-x', label: 'Option X', value: 42 }),
+        value_string: undefined as unknown as string,
+      }
+      const item: SelectItem<Option> = {
+        value: 'opt-x',
+        label: 'Option X',
+        metadata: optionMissingValueString,
+      }
+      expect(selectValueToSingleValue(item)).toBe('42')
     })
   })
 
