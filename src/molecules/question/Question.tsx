@@ -64,9 +64,10 @@ export const QuestionData = ({
   }
   /**
    * Remember the exact option chosen in a single-select dropdown. The stored answer only holds
-   * the option `value`, so when several options share the same `value` (but differ in `label`)
-   * we cannot tell them apart by value alone on re-render. Keeping the last-selected item lets us
-   * display the label that was actually clicked instead of the first option with a matching value.
+   * the option `value_string`, so on the rare occasion several options share the same
+   * `value_string` (but differ in `label`) we cannot tell them apart by that alone on re-render.
+   * Keeping the last-selected item lets us display the label that was actually clicked instead of
+   * the first option with a matching value_string.
    */
   const lastSingleSelectRef = useRef<SelectItem<Option> | undefined>(undefined)
   const {
@@ -195,7 +196,7 @@ export const QuestionData = ({
               const displayValue =
                 !isNil(value) &&
                 value !== '' &&
-                lastSelected?.metadata?.value === value
+                lastSelected?.metadata?.value_string === value
                   ? lastSelected
                   : singleValueToSelectItem(value, question.options ?? [])
               return (

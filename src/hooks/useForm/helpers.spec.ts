@@ -7,12 +7,24 @@ import {
   QuestionType,
   UserQuestionType,
 } from '../../types/generated/types-orchestration'
+import { Option } from '../../types'
 import {
+  convertToAwellInput,
   evaluateQuestionVisibility,
   getDependentQuestionIds,
   updateVisibility,
 } from './helpers'
 import { AnswerValue } from './types'
+
+const makeOption = (partial: Partial<Option>): Option =>
+  ({
+    __typename: 'Option',
+    id: 'id-default',
+    label: 'label-default',
+    value: 0,
+    value_string: '0',
+    ...partial,
+  } as Option)
 
 const createQuestion = ({
   id,
@@ -227,6 +239,95 @@ describe('useForm helpers', () => {
         q2: '',
         q3: '',
       })
+    })
+  })
+
+  describe('convertToAwellInput', () => {
+    it('submits a value that distinguishes two options sharing the deprecated numeric value, via a single choice question', () => {
+      // Both options default to value: -1 (no real numeric code); only
+      // value_string tells them apart -- see AWL-6843.
+      const optionA = makeOption({
+        id: 'opt-a',
+        label: 'Option A',
+        value: -1,
+        value_string: 'OPTION_A',
+      })
+      const optionB = makeOption({
+        id: 'opt-b',
+        label: 'Option B',
+        value: -1,
+        value_string: 'OPTION_B',
+      })
+
+      const answersForA = convertToAwellInput({ q1: optionA })
+      const answersForB = convertToAwellInput({ q1: optionB })
+
+      expect(answersForA).toEqual([{ question_id: 'q1', value: 'OPTION_A' }])
+      expect(answersForB).toEqual([{ question_id: 'q1', value: 'OPTION_B' }])
+    })
+
+    it('submits values that distinguish two options sharing the deprecated numeric value, via a multiple select question', () => {
+      const optionA = makeOption({
+        id: 'opt-a',
+        label: 'Option A',
+        value: -1,
+        value_string: 'OPTION_A',
+      })
+      const optionB = makeOption({
+        id: 'opt-b',
+        label: 'Option B',
+        value: -1,
+        value_string: 'OPTION_B',
+      })
+
+      const answers = convertToAwellInput({ q1: [optionA, optionB] })
+
+      expect(answers).toEqual([
+        { question_id: 'q1', value: JSON.stringify(['OPTION_A', 'OPTION_B']) },
+      ])
+    })
+
+    it('falls back to value for a multi-select option with no value_string at all', () => {
+      const optionMissingValueString = {
+        ...makeOption({ id: 'opt-x', label: 'Option X', value: 42 }),
+        value_string: undefined as unknown as string,
+      }
+
+      const answers = convertToAwellInput({ q1: [optionMissingValueString] })
+
+      expect(answers).toEqual([
+        { question_id: 'q1', value: JSON.stringify([42]) },
+      ])
+    })
+
+    it('still submits a plain string/number/boolean answer unchanged', () => {
+      expect(convertToAwellInput({ q1: 'free text' })).toEqual([
+        { question_id: 'q1', value: 'free text' },
+      ])
+      expect(convertToAwellInput({ q1: 42 })).toEqual([
+        { question_id: 'q1', value: '42' },
+      ])
+      expect(
+        convertToAwellInput({
+          q1: makeOption({ value: true as unknown as number }),
+        })
+      ).toEqual([{ question_id: 'q1', value: '1' }])
+    })
+
+    it('still submits a YesNo-style option (string value, no value_string at all) unchanged', () => {
+      // Question.tsx manufactures YesNo options as plain {id, value, label}
+      // -- value_string is absent, not just undefined -- so this must keep
+      // resolving via the `typeof answer.value === 'string'` branch before
+      // ever reaching the value_string fallback.
+      const yesOption = {
+        id: 'q1-yes',
+        value: '1',
+        label: 'Yes',
+      } as unknown as Option
+
+      expect(convertToAwellInput({ q1: yesOption })).toEqual([
+        { question_id: 'q1', value: '1' },
+      ])
     })
   })
 })
