@@ -43,6 +43,7 @@ import { custom_json_parser } from '../../utils/custom_json_parser'
 import { areAttachmentsValid } from './helpers/areAttachmentsValid'
 import { SingleFileInputField } from '../../atoms/fileInputField/SingleFileInputField'
 import { isAttachmentValid } from './helpers/isAttachmentValid'
+import { getDropdownMenuProps } from './helpers/getDropdownMenuProps'
 
 const AUTO_PROGRESS_DELAY = 850 // in milliseconds
 
@@ -70,6 +71,7 @@ export const QuestionData = ({
    * the first option with a matching value_string.
    */
   const lastSingleSelectRef = useRef<SelectItem<Option> | undefined>(undefined)
+  const dropdownMenuProps = getDropdownMenuProps()
   const {
     options: icdClassificationOptions,
     loading: optionsLoading,
@@ -158,7 +160,7 @@ export const QuestionData = ({
                   options={optionsToSelectItems(question.options ?? [])}
                   required={config?.mandatory}
                   isSearchable
-                  menuPosition="fixed"
+                  {...dropdownMenuProps}
                 />
               )
             }
@@ -215,7 +217,7 @@ export const QuestionData = ({
                   options={optionsToSelectItems(question.options ?? [])}
                   required={config?.mandatory}
                   isSearchable
-                  menuPosition="fixed"
+                  {...dropdownMenuProps}
                 />
               )
             }
