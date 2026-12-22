@@ -56,8 +56,23 @@ const useTraditionalForm = ({
     validateInputValidationResponse,
   } = useValidate()
 
+  // Clear a question's validation error as soon as the patient edits it, rather
+  // than leaving the field red until the next submit attempt. Uses a functional
+  // update because this is called from `updateQuestionVisibility`, whose
+  // useCallback closes over a stale `errors`; `prev` is always the latest.
+  const clearErrorForEditedQuestion = (questionId: string) => {
+    setErrors((prev) => {
+      if (!prev.some((e) => e.id === questionId)) return prev
+      const next = prev.filter((e) => e.id !== questionId)
+      if (next.length === 0) setFormHasErrors(false)
+      return next
+    })
+  }
+
   const updateQuestionVisibility = useCallback(
     async (change?: AnswerChange) => {
+      if (change?.questionId) clearErrorForEditedQuestion(change.questionId)
+
       const updatedQuestions = await evaluateQuestionVisibility({
         questions,
         formMethods,

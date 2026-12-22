@@ -2,7 +2,9 @@
 
 .footer {
   width: 100%;
-  height: var(--awell-mobile-footer-height);
+  // min-height, not height: the footer grows to fit a form-level error shown
+  // above the button instead of clipping it.
+  min-height: var(--awell-mobile-footer-height);
   background-color: var(--awell-neutralLight10);
   display: flex;
   justify-content: center;
@@ -10,7 +12,7 @@
   padding: var(--awell-spacing-8) 0;
 
   @media (min-width: 640px) {
-    height: var(--awell-footer-height);
+    min-height: var(--awell-footer-height);
   }
 
   &.fixed {
