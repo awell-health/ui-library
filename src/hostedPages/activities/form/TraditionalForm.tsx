@@ -100,31 +100,23 @@ export const TraditionalForm = ({
         </div>
       </main>
       <HostedPageFooter fixPosition={true} hideScrollHint={formHasErrors}>
-        {/*
-          The form-level error sits directly above the submit button, so it
-          travels with the control the patient just tapped and is visible on
-          submit in every embed mode — full-width and un-truncated, not squeezed
-          beside the button.
-        */}
-        <div className={classes.traditional_footer_content}>
+        <div className={classes.traditional_button_wrapper}>
           {formHasErrors && (
-            <div className={classes.form_error_at_button} role="alert">
+            <div role="alert">
               <Text variant="textSmall" color="var(--awell-signalError100)">
                 {errorLabels.formHasErrors}
               </Text>
             </div>
           )}
-          <div className={classes.traditional_button_wrapper}>
-            <div></div>
-            <Button
-              onClick={submitForm}
-              type="submit"
-              data-cy="submitFormButton"
-              disabled={isSubmittingForm}
-            >
-              {buttonLabels.submit}
-            </Button>
-          </div>
+          <div></div>
+          <Button
+            onClick={submitForm}
+            type="submit"
+            data-cy="submitFormButton"
+            disabled={isSubmittingForm}
+          >
+            {buttonLabels.submit}
+          </Button>
         </div>
       </HostedPageFooter>
     </>
