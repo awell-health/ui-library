@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Button, Text } from '../../../atoms'
 import classes from './form.module.scss'
 import { Question } from '../../../molecules'
@@ -44,6 +44,17 @@ export const TraditionalForm = ({
     onValidationError,
   })
 
+  // After a blocked submit, move the patient to the first question that failed.
+  // When the form owns an internal scroll container (fixed-height embed, or
+  // standalone) this brings the error into view; it is a safe no-op when the
+  // parent page is the scroller and we cannot reach it.
+  useEffect(() => {
+    const firstError = errors[0]
+    if (!firstError) return
+    const target = document.getElementById(`ahp_question_${firstError.id}`)
+    target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [errors])
+
   return (
     <>
       <main
@@ -63,6 +74,7 @@ export const TraditionalForm = ({
                   .map((visibleQuestion) => (
                     <div
                       key={visibleQuestion.id}
+                      id={`ahp_question_${visibleQuestion.id}`}
                       className={classes.traditional_form_question}
                     >
                       <Question
@@ -85,17 +97,26 @@ export const TraditionalForm = ({
           {form?.trademark && (
             <div className={classes.trademark}>{form.trademark}</div>
           )}
-        </div>
-      </main>
-      <HostedPageFooter fixPosition={true}>
-        <div className={classes.traditional_button_wrapper}>
+          {/*
+            The form-level error lives in normal document flow at the end of the
+            content, not only in the fixed footer. When hosted-pages is embedded
+            in an iframe we do not control, `position: fixed` detaches from the
+            patient's viewport (it anchors to the iframe's box, and mobile
+            webviews mis-handle it), so an error shown only in the footer can be
+            off-screen. Rendered here it sits where the patient scrolls to reach
+            the submit button, full-width and un-truncated.
+          */}
           {formHasErrors && (
-            <div>
+            <div className={classes.form_error_summary} role="alert">
               <Text variant="textSmall" color="var(--awell-signalError100)">
                 {errorLabels.formHasErrors}
               </Text>
             </div>
           )}
+        </div>
+      </main>
+      <HostedPageFooter fixPosition={true}>
+        <div className={classes.traditional_button_wrapper}>
           <div></div>
           <Button
             onClick={submitForm}

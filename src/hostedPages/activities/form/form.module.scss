@@ -100,3 +100,13 @@ main.traditional_form {
     padding-top: var(--awell-spacing-4);
   }
 }
+
+// Form-level validation error, rendered in normal flow at the end of the form
+// (not in the fixed footer) so it stays visible when embedded in an iframe.
+.form_error_summary {
+  padding: var(--awell-spacing-3) var(--awell-spacing-4);
+  margin-top: var(--awell-spacing-4);
+  border: 1px solid var(--awell-signalError100);
+  border-radius: var(--awell-border-radius-md);
+  background-color: var(--awell-signalError20);
+}

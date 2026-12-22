@@ -5,7 +5,9 @@
   transition: opacity 0.25s ease-in;
 
   & .error {
-    height: var(--awell-font-size-base);
+    // No fixed height: a validation message that wraps to multiple lines
+    // (long or translated) must not be clipped.
+    min-height: var(--awell-font-size-base);
     margin-top: var(--awell-spacing-4);
   }
 }

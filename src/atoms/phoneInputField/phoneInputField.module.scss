@@ -7,7 +7,21 @@
 }
 
 .awell_phone_input_field_container {
-  display: flex,
+  display: flex;
+
+  // Error state to match the other input types: red border + red text on the
+  // phone number input.
+  &.has_error {
+    .awell_input_field {
+      color: var(--awell-red);
+      border-color: var(--awell-red);
+
+      &:focus {
+        --awell-focus-ring-color: var(--awell-red);
+        border-color: var(--awell-red);
+      }
+    }
+  }
 }
 
 .input_wrapper_with_error {

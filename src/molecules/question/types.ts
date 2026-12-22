@@ -27,6 +27,8 @@ export interface QuestionDataProps {
   control: Control
   getValues: UseFormGetValues<any>
   labels: QuestionLabels
+  /** Whether this question currently has a validation error (shown on the field). */
+  hasError?: boolean
   inputAutoFocus?: boolean
   submitAndMoveToNextQuestion?: () => void
   onAnswerChange?: (change?: AnswerChange) => void

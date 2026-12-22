@@ -51,6 +51,7 @@ export const QuestionData = ({
   control,
   getValues,
   labels,
+  hasError = false,
   inputAutoFocus = false,
   submitAndMoveToNextQuestion = noop,
   onAnswerChange = noop,
@@ -289,6 +290,7 @@ export const QuestionData = ({
               id={question.id}
               value={value}
               mandatory={config?.mandatory}
+              hasError={hasError}
               min={getMinValueForNumberInput(config?.number)}
               max={getMaxValueForNumberInput(config?.number)}
             />
@@ -330,6 +332,7 @@ export const QuestionData = ({
                 id={question.id}
                 value={value}
                 mandatory={config?.mandatory}
+                hasError={hasError || !!error}
               />
               {error && (
                 <Text variant="textSmall" color="var(--awell-signalError100)">
@@ -367,6 +370,7 @@ export const QuestionData = ({
               id={question.id}
               value={value ?? ''}
               mandatory={question.questionConfig?.mandatory}
+              hasError={hasError}
               availableCountries={availableCountries}
               initialCountry={initialCountry}
               forceDialCode={true}
@@ -435,6 +439,7 @@ export const QuestionData = ({
               id={question.id}
               value={value}
               mandatory={config?.mandatory ?? false}
+              hasError={hasError}
               placeholder="name@example.com"
             />
           )}
@@ -462,6 +467,7 @@ export const QuestionData = ({
                 id={question.id}
                 value={value}
                 mandatory={config?.mandatory}
+                hasError={hasError}
                 min={getMinValueForDateInput(config?.date)}
                 max={getMaxValueForDateInput(config?.date)}
               />
@@ -665,6 +671,7 @@ export const Question = ({
         control={control}
         getValues={getValues}
         labels={labels}
+        hasError={!!currentError}
         inputAutoFocus={inputAutoFocus}
         submitAndMoveToNextQuestion={submitAndMoveToNextQuestion}
         onAnswerChange={onAnswerChange}

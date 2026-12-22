@@ -1,4 +1,5 @@
 import React, { InputHTMLAttributes, MouseEventHandler, useState } from 'react'
+import clsx from 'clsx'
 import classes from './phoneInputField.module.scss'
 import { QuestionLabel } from '../questionLabel'
 import 'react-international-phone/style.css'
@@ -57,6 +58,12 @@ export interface PhoneInputFieldProps
    * Does not allow for the country code to be deleted
    */
   forceDialCode?: boolean
+
+  /**
+   * When true the field is shown in an error state (red border) and marked
+   * `aria-invalid`, matching the other input types.
+   */
+  hasError?: boolean
 }
 
 export const PhoneInputField = ({
@@ -69,6 +76,7 @@ export const PhoneInputField = ({
   initialCountry = 'us',
   availableCountries,
   forceDialCode = false,
+  hasError = false,
   ...props
 }: PhoneInputFieldProps): JSX.Element => {
   const [touched, setTouched] = useState(false)
@@ -122,7 +130,11 @@ export const PhoneInputField = ({
   return (
     <div className={classes.awell_input_field_wrapper}>
       {label && <QuestionLabel htmlFor={id} label={label} mandatory={mandatory} />}
-      <div className={classes.awell_phone_input_field_container}>
+      <div
+        className={clsx(classes.awell_phone_input_field_container, {
+          [classes.has_error]: hasError,
+        })}
+      >
         <CountrySelector
           countries={countries}
           selectedCountry={country}
@@ -146,6 +158,7 @@ export const PhoneInputField = ({
           data-1p-ignore
           value={phone}
           data-testid={`input-${id}`}
+          aria-invalid={hasError}
           dir="ltr"
           onPaste={onPaste}
         />
