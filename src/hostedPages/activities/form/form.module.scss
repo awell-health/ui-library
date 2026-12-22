@@ -62,12 +62,13 @@
 }
 
 .traditional_button_wrapper {
-  // Width/centering come from the parent .traditional_footer_content.
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
+  max-width: var(--awell-activity-form-max-width);
   padding: var(--awell-activity-form-padding);
+  margin: 0 auto;
 }
 
 main.traditional_form {
@@ -98,25 +99,4 @@ main.traditional_form {
   &.conversational {
     padding-top: var(--awell-spacing-4);
   }
-}
-
-// Footer content stacks the form-level error directly above the button row, so
-// the error travels with the submit control and is visible on submit.
-.traditional_footer_content {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: var(--awell-activity-form-max-width);
-  margin: 0 auto;
-}
-
-// Form-level validation error, anchored just above the submit button (not in
-// normal content flow and not squeezed beside the button), so it stays visible
-// wherever the button is reached — including when embedded in an iframe.
-.form_error_at_button {
-  padding: var(--awell-spacing-2) var(--awell-spacing-4);
-  margin-bottom: var(--awell-spacing-2);
-  border: 1px solid var(--awell-signalError100);
-  border-radius: var(--awell-border-radius-md);
-  background-color: var(--awell-signalError20);
 }

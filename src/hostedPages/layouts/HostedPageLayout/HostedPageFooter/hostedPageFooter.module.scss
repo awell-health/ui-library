@@ -2,8 +2,8 @@
 
 .footer {
   width: 100%;
-  // min-height, not height: the footer grows to fit a form-level error shown
-  // above the button instead of clipping it.
+  // min-height, not height: if the form-level error beside the button wraps on a
+  // narrow screen, the footer grows to fit it instead of clipping the text.
   min-height: var(--awell-mobile-footer-height);
   background-color: var(--awell-neutralLight10);
   display: flex;
