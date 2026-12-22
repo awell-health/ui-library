@@ -13,13 +13,14 @@ import {
 
 /**
  * When hosted-pages is embedded in a customer iframe we do not control,
- * validation feedback must stay visible without depending on a
- * `position: fixed` footer. These tests pin:
- *   1. the form-level error renders in normal document flow, not in the fixed
- *      footer;
+ * validation feedback must stay visible and attached to where the patient acts.
+ * These tests pin:
+ *   1. the form-level error renders directly alongside the submit button, so it
+ *      travels with the control the patient taps and is seen on submit;
  *   2. every input question type marks its failing field invalid on the field
  *      itself, not only as a line of text beneath it;
- *   3. a blocked submit scrolls the first failing question into view.
+ *   3. a blocked submit scrolls the first failing question into view;
+ *   4. editing a field clears its error immediately, without resubmitting.
  */
 
 const buttonLabels = { prev: 'Prev', next: 'Next', submit: 'Submit' }
@@ -87,17 +88,17 @@ const clickSubmit = async () => {
 
 describe('Embedded error visibility', () => {
   describe('form-level error placement', () => {
-    it('renders in normal flow inside the scrollable content, not the fixed footer', async () => {
+    it('renders directly alongside the submit button, so it is seen on submit', async () => {
       renderTraditional([inputQuestion('dob', UserQuestionType.Date, true)])
       await clickSubmit()
 
       const errorEl = await screen.findByText(errorLabels.formHasErrors)
-      // The footer is `position: fixed`, which detaches from the viewport inside
-      // an iframe. The message must live in the scrollable content instead.
-      expect(errorEl.closest('footer')).toBeNull()
-      expect(
-        errorEl.closest('#ahp_main_content_with_scroll_hint')
-      ).not.toBeNull()
+      const submitBtn = screen.getByText(buttonLabels.submit)
+      // The error must travel with the submit control the patient just tapped,
+      // not sit elsewhere in the page where a click shows no feedback.
+      const footer = errorEl.closest('footer')
+      expect(footer).not.toBeNull()
+      expect(footer).toContainElement(submitBtn)
     })
   })
 
@@ -149,7 +150,7 @@ describe('Embedded error visibility', () => {
       )
     })
 
-    it('clears the invalid state once the field is answered', async () => {
+    it('clears the field error as soon as it is edited, without resubmitting', async () => {
       renderTraditional([inputQuestion('dob', UserQuestionType.Date, true)])
       await clickSubmit()
 
@@ -160,12 +161,12 @@ describe('Embedded error visibility', () => {
         )
       )
 
+      // Editing the field clears its error immediately — no second submit.
       await act(async () => {
         fireEvent.change(screen.getByTestId('input-dob'), {
           target: { value: '1990-01-01' },
         })
       })
-      await clickSubmit()
 
       await waitFor(() =>
         expect(screen.getByTestId('input-dob')).toHaveAttribute(
@@ -173,6 +174,8 @@ describe('Embedded error visibility', () => {
           'false'
         )
       )
+      // ...and the last outstanding error gone also clears the form-level banner.
+      expect(screen.queryByText(errorLabels.formHasErrors)).toBeNull()
     })
   })
 

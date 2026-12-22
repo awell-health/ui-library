@@ -97,35 +97,34 @@ export const TraditionalForm = ({
           {form?.trademark && (
             <div className={classes.trademark}>{form.trademark}</div>
           )}
-          {/*
-            The form-level error lives in normal document flow at the end of the
-            content, not only in the fixed footer. When hosted-pages is embedded
-            in an iframe we do not control, `position: fixed` detaches from the
-            patient's viewport (it anchors to the iframe's box, and mobile
-            webviews mis-handle it), so an error shown only in the footer can be
-            off-screen. Rendered here it sits where the patient scrolls to reach
-            the submit button, full-width and un-truncated.
-          */}
+        </div>
+      </main>
+      <HostedPageFooter fixPosition={true} hideScrollHint={formHasErrors}>
+        {/*
+          The form-level error sits directly above the submit button, so it
+          travels with the control the patient just tapped and is visible on
+          submit in every embed mode — full-width and un-truncated, not squeezed
+          beside the button.
+        */}
+        <div className={classes.traditional_footer_content}>
           {formHasErrors && (
-            <div className={classes.form_error_summary} role="alert">
+            <div className={classes.form_error_at_button} role="alert">
               <Text variant="textSmall" color="var(--awell-signalError100)">
                 {errorLabels.formHasErrors}
               </Text>
             </div>
           )}
-        </div>
-      </main>
-      <HostedPageFooter fixPosition={true}>
-        <div className={classes.traditional_button_wrapper}>
-          <div></div>
-          <Button
-            onClick={submitForm}
-            type="submit"
-            data-cy="submitFormButton"
-            disabled={isSubmittingForm}
-          >
-            {buttonLabels.submit}
-          </Button>
+          <div className={classes.traditional_button_wrapper}>
+            <div></div>
+            <Button
+              onClick={submitForm}
+              type="submit"
+              data-cy="submitFormButton"
+              disabled={isSubmittingForm}
+            >
+              {buttonLabels.submit}
+            </Button>
+          </div>
         </div>
       </HostedPageFooter>
     </>
